@@ -1,14 +1,19 @@
+package com.transport.strategy;
+
+import com.transport.model.JourneyOption;
 import java.util.Comparator;
 import java.util.List;
 
-public class StepFreeAccessStrategy implements JourneyRankingStrategy {
+/**
+ * Ranks journeys according to the lowest total fare.
+ */
+public class CheapestJourneyStrategy implements JourneyRankingStrategy {
 
     @Override
     public List<JourneyOption> rank(List<JourneyOption> journeys) {
 
         journeys.sort(
-            Comparator.comparing(JourneyOption::isStepFreeAccessible)
-                .reversed()
+            Comparator.comparingDouble(JourneyOption::getTotalFare)
                 .thenComparingInt(JourneyOption::getTotalDurationMinutes)
         );
 
