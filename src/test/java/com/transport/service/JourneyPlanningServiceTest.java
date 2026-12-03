@@ -3,6 +3,7 @@ package com.transport.service;
 
 import com.transport.model.*;
 import com.transport.repository.TransportRepository;
+import com.transport.repository.SampleTransportRepository;
 import com.transport.strategy.FastestJourneyStrategy;
 
 import org.junit.jupiter.api.Test;
@@ -186,6 +187,55 @@ class JourneyPlanningServiceTest {
             () -> service.planJourney(
                 a, a, new FastestJourneyStrategy()
             )
+        );
+    }
+
+    // Integration test using the actual sample repository
+    @Test
+    void findsTransferJourneyUsingSampleRepository() {
+
+        SampleTransportRepository sampleRepository =
+            new SampleTransportRepository();
+
+        JourneyPlanningService service =
+            new JourneyPlanningService(sampleRepository);
+
+        Stop origin = sampleRepository
+            .findStopByName("KL Sentral")
+            .orElseThrow();
+
+        Stop destination = sampleRepository
+            .findStopByName("Bukit Bintang")
+            .orElseThrow();
+
+        List<JourneyOption> result = service.planJourney(
+            origin,
+            destination,
+            new FastestJourneyStrategy()
+        );
+
+        assertEquals(1, result.size());
+
+        JourneyOption journey = result.get(0);
+
+        assertEquals(2, journey.getTrips().size());
+        assertEquals(25, journey.getTotalDurationMinutes());
+        assertEquals(3.00, journey.getTotalFare(), 0.001);
+        assertEquals(1, journey.getTransferCount());
+
+        assertEquals(
+            "Pasar Seni",
+            journey.getTrips().get(0).getDestination().getName()
+        );
+
+        assertEquals(
+            "Pasar Seni",
+            journey.getTrips().get(1).getOrigin().getName()
+        );
+
+        assertEquals(
+            "Bukit Bintang",
+            journey.getTrips().get(1).getDestination().getName()
         );
     }
 }
