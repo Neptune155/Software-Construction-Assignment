@@ -98,12 +98,18 @@ class JourneyPlanningServiceTest {
         };
     }
 
+    // ==========================================
+    // 1. TEST DIRECT JOURNEY
+    // ==========================================
+
     @Test
-    void findsDirectJourney() {
+    void findJourneys_directConnection_returnsJourney() {
 
         JourneyPlanningService service =
             new JourneyPlanningService(
-                repository(List.of(tripAB(TripStatus.ON_TIME, 0)))
+                repository(List.of(
+                    tripAB(TripStatus.ON_TIME, 0)
+                ))
             );
 
         List<JourneyOption> result = service.planJourney(
@@ -116,8 +122,12 @@ class JourneyPlanningServiceTest {
         assertEquals(0, result.get(0).getTransferCount());
     }
 
+    // ==========================================
+    // 2. TEST JOURNEY WITH ONE TRANSFER
+    // ==========================================
+
     @Test
-    void findsJourneyWithOneTransfer() {
+    void findJourneys_oneTransfer_returnsJourney() {
 
         JourneyPlanningService service =
             new JourneyPlanningService(
@@ -141,8 +151,12 @@ class JourneyPlanningServiceTest {
         assertEquals(1, journey.getTransferCount());
     }
 
+    // ==========================================
+    // 3. TEST CONNECTION TIMING
+    // ==========================================
+
     @Test
-    void rejectsConnectionWhenDepartureIsTooEarly() {
+    void findJourneys_departureTooEarly_rejectsConnection() {
 
         JourneyPlanningService service =
             new JourneyPlanningService(
@@ -159,8 +173,12 @@ class JourneyPlanningServiceTest {
         assertTrue(result.isEmpty());
     }
 
+    // ==========================================
+    // 4. TEST CANCELLED TRIPS
+    // ==========================================
+
     @Test
-    void ignoresCancelledTrips() {
+    void findJourneys_cancelledTrip_excludesTrip() {
 
         JourneyPlanningService service =
             new JourneyPlanningService(
@@ -176,8 +194,12 @@ class JourneyPlanningServiceTest {
         assertTrue(result.isEmpty());
     }
 
+    // ==========================================
+    // 5. TEST SAME ORIGIN AND DESTINATION
+    // ==========================================
+
     @Test
-    void rejectsSameOriginAndDestination() {
+    void findJourneys_sameOriginAndDestination_returnsNoJourney() {
 
         JourneyPlanningService service =
             new JourneyPlanningService(repository(List.of()));
@@ -190,9 +212,12 @@ class JourneyPlanningServiceTest {
         );
     }
 
-    // Integration test using the actual sample repository
+    // ==========================================
+    // 6. INTEGRATION TEST USING SAMPLE REPOSITORY
+    // ==========================================
+
     @Test
-    void findsTransferJourneyUsingSampleRepository() {
+    void findJourneys_sampleRepository_returnsTransferJourney() {
 
         SampleTransportRepository sampleRepository =
             new SampleTransportRepository();
@@ -214,12 +239,12 @@ class JourneyPlanningServiceTest {
             new FastestJourneyStrategy()
         );
 
-        assertEquals(1, result.size());
+        assertEquals(4, result.size());
 
         JourneyOption journey = result.get(0);
 
         assertEquals(2, journey.getTrips().size());
-        assertEquals(25, journey.getTotalDurationMinutes());
+        assertEquals(18, journey.getTotalDurationMinutes());
         assertEquals(3.00, journey.getTotalFare(), 0.001);
         assertEquals(1, journey.getTransferCount());
 

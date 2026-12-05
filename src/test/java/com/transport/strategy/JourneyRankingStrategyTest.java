@@ -13,7 +13,7 @@ class JourneyRankingStrategyTest {
 
     // TEST 1: Fastest Journey
     @Test
-    void fastestStrategy_shouldRankShortestJourneyFirst() {
+    void rankJourneys_fastestStrategy_placesShortestJourneyFirst() {
 
         JourneyOption slow = createJourney("F1", 1, 45, 3.50, false);
         JourneyOption fast = createJourney("F2", 1, 20, 5.00, true);
@@ -33,7 +33,7 @@ class JourneyRankingStrategyTest {
 
     // TEST 2: Cheapest Journey
     @Test
-    void cheapestStrategy_shouldRankLowestFareFirst() {
+    void rankJourneys_cheapestStrategy_placesLowestFareFirst() {
 
         JourneyOption expensive = createJourney("C1", 1, 20, 5.00, true);
         JourneyOption cheapLong = createJourney("C2", 1, 35, 2.00, true);
@@ -53,7 +53,7 @@ class JourneyRankingStrategyTest {
 
     // TEST 3: Fewest Transfers
     @Test
-    void fewestTransfersStrategy_shouldRankFewestTransfersFirst() {
+    void rankJourneys_fewestTransfersStrategy_placesFewestTransfersFirst() {
 
         JourneyOption zeroTransfer =
             createJourney("T1", 1, 45, 3.00, true);
@@ -83,7 +83,7 @@ class JourneyRankingStrategyTest {
 
     // TEST 4: Step-Free Accessibility
     @Test
-    void stepFreeStrategy_shouldPrioritiseAccessibleJourneys() {
+    void rankJourneys_stepFreeStrategy_prioritisesAccessibleJourneys() {
 
         JourneyOption inaccessibleFast =
             createJourney("S1", 1, 20, 2.00, false);
@@ -113,7 +113,7 @@ class JourneyRankingStrategyTest {
 
     // TEST 5: Empty Journey List
     @Test
-    void allStrategies_shouldHandleEmptyJourneyList() {
+    void rankJourneys_emptyJourneyList_returnsEmptyList() {
 
         List<JourneyRankingStrategy> strategies = List.of(
             new FastestJourneyStrategy(),
@@ -155,13 +155,6 @@ class JourneyRankingStrategyTest {
             ));
         }
 
-        Route route = new Route(
-            id + "-R",
-            "Test Route " + id,
-            TransportMode.BUS,
-            stops
-        );
-
         List<Trip> trips = new ArrayList<>();
 
         int baseDuration = totalDuration / tripCount;
@@ -177,6 +170,15 @@ class JourneyRankingStrategyTest {
                 .plusMinutes(i * 60L);
 
             LocalTime arrival = departure.plusMinutes(duration);
+
+            // Create a separate route for each trip.
+            // Changing routes represents a transfer.
+            Route route = new Route(
+                id + "-R" + i,
+                "Test Route " + id + "-" + i,
+                TransportMode.BUS,
+                List.of(stops.get(i), stops.get(i + 1))
+            );
 
             Trip trip = new Trip(
                 id + "-T" + i,

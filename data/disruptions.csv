@@ -1,0 +1,3 @@
+id,routeId,routeName,description,delayMinutes,active
+"D-001","R01","Kelana Jaya Line (sample segment)","w",5,false
+"D-002","R01","Kelana Jaya Line (sample segment)","Signal failure near KLCC (testing)",10,false

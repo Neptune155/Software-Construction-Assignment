@@ -1,5 +1,28 @@
+﻿# Maven build output
 target/
+
+# Java compiled files
 *.class
+
+# Log files
 *.log
+
+# IDE settings
+.vscode/
+.idea/
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Backup files
+ProjectBackups/
+
+# Operating system files
 .DS_Store
 Thumbs.db
+
+# Temporary files
+*.tmp
+*.bak

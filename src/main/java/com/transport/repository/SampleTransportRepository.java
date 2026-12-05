@@ -2,6 +2,7 @@
 package com.transport.repository;
 
 import com.transport.model.*;
+
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Objects;
@@ -9,20 +10,21 @@ import java.util.Optional;
 
 /**
  * Synthetic demonstration data for the Kuala Lumpur transport network.
- * Times, fares and accessibility are NOT live operator data.
+ * All schedules and fares are sample data, not live operator information.
  */
-public final class SampleTransportRepository implements TransportRepository {
+public final class SampleTransportRepository
+        implements TransportRepository {
 
     private final List<Stop> stops;
     private final List<Route> routes;
     private final List<Trip> trips;
 
-    /**
-     * Creates a small, deterministic Kuala Lumpur-themed sample network.
-     */
     public SampleTransportRepository() {
 
-        // Create transport stops
+        // ==========================================
+        // 1. TRANSPORT STATIONS
+        // ==========================================
+
         Stop sentral = new Stop(
             "S01", "KL Sentral", 3.1340, 101.6860, true
         );
@@ -56,7 +58,11 @@ public final class SampleTransportRepository implements TransportRepository {
             ampang, muzium, bukit
         );
 
-        // Create transport routes
+        // ==========================================
+        // 2. TRANSPORT ROUTES
+        // ==========================================
+
+        // LRT forward direction
         Route lrt = new Route(
             "R01",
             "Kelana Jaya Line (sample segment)",
@@ -64,6 +70,7 @@ public final class SampleTransportRepository implements TransportRepository {
             List.of(sentral, pasar, masjid, klcc, ampang)
         );
 
+        // MRT forward direction
         Route mrt = new Route(
             "R02",
             "Kajang Line (sample segment)",
@@ -71,65 +78,287 @@ public final class SampleTransportRepository implements TransportRepository {
             List.of(muzium, pasar, bukit)
         );
 
-        this.routes = List.of(lrt, mrt);
+        // LRT reverse direction
+        Route lrtReverse = new Route(
+            "R01-REV",
+            "Kelana Jaya Line (reverse sample segment)",
+            TransportMode.LRT,
+            List.of(ampang, klcc, masjid, pasar, sentral)
+        );
 
-        // Create sample scheduled trips
+        // MRT reverse direction
+        Route mrtReverse = new Route(
+            "R02-REV",
+            "Kajang Line (reverse sample segment)",
+            TransportMode.MRT,
+            List.of(bukit, pasar, muzium)
+        );
+
+        // Direct bus
+        Route busDirect = new Route(
+            "R03",
+            "City Bus Line A",
+            TransportMode.BUS,
+            List.of(sentral, bukit)
+        );
+
+        // Reverse direct bus
+        Route busDirectReverse = new Route(
+            "R03-REV",
+            "City Bus Line A (reverse)",
+            TransportMode.BUS,
+            List.of(bukit, sentral)
+        );
+
+        // Direct monorail
+        Route monorail = new Route(
+            "R04",
+            "City Monorail Line",
+            TransportMode.MONORAIL,
+            List.of(sentral, bukit)
+        );
+
+        // Reverse monorail
+        Route monorailReverse = new Route(
+            "R04-REV",
+            "City Monorail Line (reverse)",
+            TransportMode.MONORAIL,
+            List.of(bukit, sentral)
+        );
+
+        // Bus between KLCC and Bukit Bintang
+        Route busKlccBukit = new Route(
+            "R05",
+            "City Bus Line B",
+            TransportMode.BUS,
+            List.of(klcc, bukit)
+        );
+
+        // Reverse bus
+        Route busBukitKlcc = new Route(
+            "R05-REV",
+            "City Bus Line B (reverse)",
+            TransportMode.BUS,
+            List.of(bukit, klcc)
+        );
+
+        this.routes = List.of(
+            lrt,
+            mrt,
+            lrtReverse,
+            mrtReverse,
+            busDirect,
+            busDirectReverse,
+            monorail,
+            monorailReverse,
+            busKlccBukit,
+            busBukitKlcc
+        );
+
+        // ==========================================
+        // 3. SCHEDULED TRANSPORT TRIPS
+        // ==========================================
+
         this.trips = List.of(
 
-            // T01: KL Sentral to KLCC (LRT)
+            // --------------------------------------
+            // FORWARD JOURNEY OPTIONS
+            // --------------------------------------
+
+            // Option 1: LRT + MRT (Fastest)
             new Trip(
-                "T01", lrt, sentral, klcc,
+                "T01", lrt, sentral, pasar,
                 LocalTime.of(8, 0),
-                LocalTime.of(8, 22),
-                2.60, true,
+                LocalTime.of(8, 9),
+                1.50, false,
                 TripStatus.ON_TIME, 0
             ),
 
-            // T02: KL Sentral to Ampang Park (LRT)
             new Trip(
-                "T02", lrt, sentral, ampang,
-                LocalTime.of(8, 15),
-                LocalTime.of(8, 43),
-                3.10, true,
-                TripStatus.DELAYED, 5
-            ),
-
-            // T03: Muzium Negara to Bukit Bintang (MRT)
-            new Trip(
-                "T03", mrt, muzium, bukit,
-                LocalTime.of(9, 0),
-                LocalTime.of(9, 17),
-                2.40, true,
-                TripStatus.ON_TIME, 0
-            ),
-
-            // T04: KL Sentral to Pasar Seni (LRT)
-            new Trip(
-                "T04", lrt, sentral, pasar,
-                LocalTime.of(8, 0),
+                "T02", mrt, pasar, bukit,
                 LocalTime.of(8, 10),
-                1.20, true,
+                LocalTime.of(8, 19),
+                1.50, true,
                 TripStatus.ON_TIME, 0
             ),
 
-            // T05: Pasar Seni to Bukit Bintang (MRT)
+            // Option 2: Direct Bus (Cheapest)
             new Trip(
-                "T05", mrt, pasar, bukit,
-                LocalTime.of(8, 15),
+                "T03", busDirect, sentral, bukit,
+                LocalTime.of(8, 0),
                 LocalTime.of(8, 30),
+                1.50, true,
+                TripStatus.ON_TIME, 0
+            ),
+
+            // Option 3: Direct Monorail (Fewest Transfers)
+            new Trip(
+                "T04", monorail, sentral, bukit,
+                LocalTime.of(8, 0),
+                LocalTime.of(8, 25),
+                2.20, false,
+                TripStatus.ON_TIME, 0
+            ),
+
+            // Option 4: LRT + Bus (Step-Free)
+            new Trip(
+                "T05", lrt, sentral, klcc,
+                LocalTime.of(8, 0),
+                LocalTime.of(8, 12),
                 1.80, true,
+                TripStatus.ON_TIME, 0
+            ),
+
+            new Trip(
+                "T06", busKlccBukit, klcc, bukit,
+                LocalTime.of(8, 13),
+                LocalTime.of(8, 23),
+                1.60, true,
+                TripStatus.ON_TIME, 0
+            ),
+
+            // --------------------------------------
+            // REVERSE JOURNEY OPTIONS
+            // --------------------------------------
+
+            // MRT: Bukit Bintang to Pasar Seni
+            new Trip(
+                "T07", mrtReverse, bukit, pasar,
+                LocalTime.of(9, 0),
+                LocalTime.of(9, 9),
+                1.50, true,
+                TripStatus.ON_TIME, 0
+            ),
+
+            // LRT: Pasar Seni to KL Sentral
+            new Trip(
+                "T08", lrtReverse, pasar, sentral,
+                LocalTime.of(9, 10),
+                LocalTime.of(9, 19),
+                1.50, false,
+                TripStatus.ON_TIME, 0
+            ),
+
+            // Direct bus reverse
+            new Trip(
+                "T09", busDirectReverse, bukit, sentral,
+                LocalTime.of(9, 0),
+                LocalTime.of(9, 30),
+                1.50, true,
+                TripStatus.ON_TIME, 0
+            ),
+
+            // Direct monorail reverse
+            new Trip(
+                "T10", monorailReverse, bukit, sentral,
+                LocalTime.of(9, 0),
+                LocalTime.of(9, 25),
+                2.20, false,
+                TripStatus.ON_TIME, 0
+            ),
+
+            // Bus: Bukit Bintang to KLCC
+            new Trip(
+                "T11", busBukitKlcc, bukit, klcc,
+                LocalTime.of(9, 0),
+                LocalTime.of(9, 10),
+                1.60, true,
+                TripStatus.ON_TIME, 0
+            ),
+
+            // LRT: KLCC to KL Sentral
+            new Trip(
+                "T12", lrtReverse, klcc, sentral,
+                LocalTime.of(9, 11),
+                LocalTime.of(9, 23),
+                1.80, true,
+                TripStatus.ON_TIME, 0
+            ),
+
+            // --------------------------------------
+            // ADDITIONAL LRT STATIONS
+            // --------------------------------------
+
+            new Trip(
+                "T13", lrt, pasar, masjid,
+                LocalTime.of(8, 30),
+                LocalTime.of(8, 36),
+                0.80, true,
+                TripStatus.ON_TIME, 0
+            ),
+
+            new Trip(
+                "T14", lrt, masjid, klcc,
+                LocalTime.of(8, 40),
+                LocalTime.of(8, 48),
+                0.90, true,
+                TripStatus.ON_TIME, 0
+            ),
+
+            new Trip(
+                "T15", lrt, klcc, ampang,
+                LocalTime.of(8, 52),
+                LocalTime.of(8, 58),
+                0.80, true,
+                TripStatus.ON_TIME, 0
+            ),
+
+            // Reverse LRT segments
+            new Trip(
+                "T16", lrtReverse, ampang, klcc,
+                LocalTime.of(9, 0),
+                LocalTime.of(9, 6),
+                0.80, true,
+                TripStatus.ON_TIME, 0
+            ),
+
+            new Trip(
+                "T17", lrtReverse, klcc, masjid,
+                LocalTime.of(9, 10),
+                LocalTime.of(9, 18),
+                0.90, true,
+                TripStatus.ON_TIME, 0
+            ),
+
+            new Trip(
+                "T18", lrtReverse, masjid, pasar,
+                LocalTime.of(9, 22),
+                LocalTime.of(9, 28),
+                0.80, true,
+                TripStatus.ON_TIME, 0
+            ),
+
+            // --------------------------------------
+            // ADDITIONAL MRT CONNECTIONS
+            // --------------------------------------
+
+            new Trip(
+                "T19", mrt, muzium, pasar,
+                LocalTime.of(8, 0),
+                LocalTime.of(8, 8),
+                1.00, true,
+                TripStatus.ON_TIME, 0
+            ),
+
+            new Trip(
+                "T20", mrtReverse, pasar, muzium,
+                LocalTime.of(9, 20),
+                LocalTime.of(9, 28),
+                1.00, true,
                 TripStatus.ON_TIME, 0
             )
         );
     }
 
-    // Return all transport stops
+    // ==========================================
+    // 4. REPOSITORY METHODS
+    // ==========================================
+
     @Override
     public List<Stop> getAllStops() {
         return stops;
     }
 
-    // Find a stop by name (case-insensitive)
     @Override
     public Optional<Stop> findStopByName(String name) {
 
@@ -144,19 +373,16 @@ public final class SampleTransportRepository implements TransportRepository {
             .findFirst();
     }
 
-    // Return all transport routes
     @Override
     public List<Route> getAllRoutes() {
         return routes;
     }
 
-    // Return all scheduled trips
     @Override
     public List<Trip> getAllTrips() {
         return trips;
     }
 
-    // Find trips departing from a particular stop
     @Override
     public List<Trip> getTripsFrom(Stop stop) {
 
@@ -167,7 +393,6 @@ public final class SampleTransportRepository implements TransportRepository {
             .toList();
     }
 
-    // Find trips operating on a particular route
     @Override
     public List<Trip> getTripsByRoute(Route route) {
 
