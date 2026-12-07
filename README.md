@@ -48,6 +48,26 @@ Users can select their preferred journey ranking method:
 - View disruption records and their statuses.
 - Store disruption records locally using CSV persistence.
 
+## 🖥️ Application Screenshots
+
+### 1. Journey Search Interface
+
+The main interface allows users to select their starting station, destination and preferred journey ranking strategy.
+
+![Journey Search](screenshots/Screenshot%202026-12-06%20232041.png)
+
+### 2. Journey Results
+
+Displays available journey options with estimated travel time, sample fare, transfers and journey timelines.
+
+![Journey Results](screenshots/Screenshot%202026-12-06%20232055.png)
+
+### 3. Service Disruption Management
+
+Allows users to report transport service disruptions and view existing disruption records.
+
+![Service Disruptions](screenshots/Screenshot%202026-12-06%20232102.png)
+
 ## 🛠️ Technologies Used
 
 | Technology | Purpose |
